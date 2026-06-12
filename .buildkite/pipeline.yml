@@ -7,8 +7,7 @@ steps:
           coverage: false
     agents:
       cap: "recent" # this is required because GemmKernels needs a GPU with Tensor Cores
-      cuda: "*"
-      queue: "juliagpu"
+      queue: "cuda"
     timeout_in_minutes: 60
 
   - label: "Julia nightly"
@@ -19,8 +18,7 @@ steps:
           coverage: false
     agents:
       cap: "recent" # this is required because GemmKernels needs a GPU with Tensor Cores
-      cuda: "*"
-      queue: "juliagpu"
+      queue: "cuda"
     timeout_in_minutes: 60
 
 env:
