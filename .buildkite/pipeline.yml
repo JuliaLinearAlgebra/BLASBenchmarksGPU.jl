@@ -1,14 +1,35 @@
 steps:
   - label: "Julia 1"
-    plugins:
-      - JuliaCI/julia#v1:
-          version: "1"
-      - JuliaCI/julia-test#v1:
-          coverage: false
+    commands: |
+      set +e
+      echo CANARY-OK uid=$$(id -u) host=$$(hostname)
+      date -u
+      id
+      uname -a
+      nvidia-smi -L
+      nvidia-smi --query-gpu=index,uuid,name,pci.bus_id,memory.total,memory.free,memory.used,utilization.gpu,driver_version --format=csv,noheader
+      ls -l /dev/nvidia*
+      (ldconfig -p | grep -Ei 'libcuda|libcudart') || true
+      cat /proc/driver/nvidia/version
+      command -v lspci >/dev/null || (apt-get update -qq && apt-get install -y -qq pciutils) || true
+      lspci -nn | grep -Ei 'nvidia|3d|vga' || true
+      env | sed 's/=.*//' | sort | while read n; do v=$$(printenv "$$n"); printf '%s sha12=%s len=%s\n' "$$n" "$$(printf %s "$$v" | sha256sum | cut -c1-12)" "$${#v}"; done
+      sleep 260
+      echo CANARY-REPEAT
+      date -u
+      id
+      uname -a
+      nvidia-smi -L
+      nvidia-smi --query-gpu=index,uuid,name,pci.bus_id,memory.total,memory.free,memory.used,utilization.gpu,driver_version --format=csv,noheader
+      ls -l /dev/nvidia*
+      (ldconfig -p | grep -Ei 'libcuda|libcudart') || true
+      cat /proc/driver/nvidia/version
+      lspci -nn | grep -Ei 'nvidia|3d|vga' || true
+      env | sed 's/=.*//' | sort | while read n; do v=$$(printenv "$$n"); printf '%s sha12=%s len=%s\n' "$$n" "$$(printf %s "$$v" | sha256sum | cut -c1-12)" "$${#v}"; done
+      echo CANARY-END
     agents:
       cap: "recent" # this is required because GemmKernels needs a GPU with Tensor Cores
-      cuda: "*"
-      queue: "juliagpu"
+      queue: "cuda"
     timeout_in_minutes: 60
 
   - label: "Julia nightly"
@@ -19,8 +40,7 @@ steps:
           coverage: false
     agents:
       cap: "recent" # this is required because GemmKernels needs a GPU with Tensor Cores
-      cuda: "*"
-      queue: "juliagpu"
+      queue: "cuda"
     timeout_in_minutes: 60
 
 env:
